@@ -1058,22 +1058,43 @@ def image_generate(image_model,image_prompt,image_device,image_compute_type):
 
 
 
-def video_generate(video_input_toggle,video_input_new,video_input_upload,video_image,video_model,video_device,video_compute_type,video_variant,video_decode_chunk_size,video_motion_bucket_id,video_noise_aug_strength,video_fps):  
+def video_generate(video_input_toggle,video_input_prompt,video_input_upload,video_image,video_model,video_device,video_compute_type,video_variant,video_decode_chunk_size,video_motion_bucket_id,video_noise_aug_strength,video_fps):  
     try:
         print(f'[video_generate] starting ...')
         
         print(f'[video_generate] video_input_toggle: {video_input_toggle} ...')
         print(f'[video_generate] video_input_toggle: {video_input_toggle} ...')
-        if video_input_toggle == 'new':
-            print(f"[video_generate] video_input_toggle == 'new'")
+        if video_input_toggle == 'prompt':
+            print(f"[video_generate] video_input_toggle == 'prompt'")
             # put all shits here from image_generate...
+
+
+
+
+
+            response = requests.post(IMAGE_URL, json={
+                "method": "generate_image",
+                "image_model": image_model,
+                "image_prompt": video_input_prompt,
+                "image_device": image_device,
+                "image_compute_type": image_compute_type
+            })
+
+            print(f'[image_generate] >> got response #22222 == 200 ... building json ... {response}')
+            logging.info(f'[image_generate] >> got response #22222 == 200 ... building json ... {response}')
+
+
+
+
+
+
         if video_input_toggle == 'upload':
             print(f"[video_generate] video_input_toggle == 'upload'")
 
 
 
 
-
+        # continue here with image path for either prompt or upload eh..
 
 
 
@@ -2263,9 +2284,9 @@ def create_app():
                     video_output = gr.Video(value=f'{VIDEO_DEFAULT}', label="Video", show_label=False)
                     video_path = gr.Textbox()
                 with gr.Row(visible=True) as row_video_prompt:
-                    video_input_toggle=gr.Radio(["new", "upload"], value="new", label="Select input", info="Generate a new image for input or use an existing one")
+                    video_input_toggle=gr.Radio(["prompt", "upload"], value="prompt", label="Select input", info="Generate a new image from a prompt or upload an existing one")
 
-                    video_input_new = gr.Textbox(placeholder=f'Two dragons fighting in space', value=f'Two dragons fighting in space', label="Video prompt", show_label=True, visible=True, lines=3)
+                    video_input_prompt = gr.Textbox(placeholder=f'Two dragons fighting in space', value=f'Two dragons fighting in space', label="Video prompt", show_label=True, visible=True, lines=3)
 
                     video_input_upload = gr.Image(label="Upload Image", type="filepath")
 
@@ -2350,18 +2371,18 @@ def create_app():
         )
        
         image_generate_btn.click(
-            image_generate,
-            [image_model,image_prompt,image_device,image_compute_type],
-            image_output
-        ).then(
             lambda: gr.update(visible=True), 
             None, 
             row_image_out
+        ).then(
+            image_generate,
+            [image_model,image_prompt,image_device,image_compute_type],
+            image_output
         )
        
         video_generate_btn.click(
             video_generate,
-            [video_input_toggle,video_input_new,video_input_upload,video_image,video_model,video_device,video_compute_type,video_variant,video_decode_chunk_size,video_motion_bucket_id,video_noise_aug_strength,video_fps],
+            [video_input_toggle,video_input_prompt,video_input_upload,video_image,video_model,video_device,video_compute_type,video_variant,video_decode_chunk_size,video_motion_bucket_id,video_noise_aug_strength,video_fps],
             [video_path,video_output]
         ).then(
             lambda: gr.update(visible=True), 
@@ -2728,7 +2749,7 @@ def create_app():
         video_input_toggle.change(
             toggle_video,
             video_input_toggle,
-            [video_input_new,video_input_upload]
+            [video_input_prompt,video_input_upload]
         )
         
         
