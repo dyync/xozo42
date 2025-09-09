@@ -2285,10 +2285,11 @@ def create_app():
                     video_path = gr.Textbox()
                 with gr.Row(visible=True) as row_video_prompt:
                     video_input_toggle=gr.Radio(["prompt", "upload"], value="prompt", label="Select input", info="Generate a new image from a prompt or upload an existing one")
+                
+                with gr.Row(visible=True) as row_video_input:
+                    video_input_prompt = gr.Textbox(placeholder=f'Two dragons fighting in space', value=f'Two dragons fighting in space', label="Video prompt", show_label=True, visible=True, lines=2)
 
-                    video_input_prompt = gr.Textbox(placeholder=f'Two dragons fighting in space', value=f'Two dragons fighting in space', label="Video prompt", show_label=True, visible=True, lines=3)
-
-                    video_input_upload = gr.Image(label="Upload Image", type="filepath")
+                    video_input_upload = gr.Image(label="Upload Image", type="filepath", visible=False)
 
 
                 with gr.Row() as row_video_generate:
